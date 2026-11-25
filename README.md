@@ -1,6 +1,4 @@
-## A readme documentation for Gobble-MultiJava... 
-
----
+## A README for Gobble-MultiJava... 
 
 ### Introduction 
 
