@@ -1,4 +1,4 @@
-package Implementation;
+package implementation;
 
 import java.util.Scanner; 
 
@@ -14,6 +14,8 @@ public class ConsoleInterface {
 
         String[] options = {
             "Start the game (server & client execution)", 
+            "Execute the Gabbit Module (no server & client execution)",
+            "View the log",
             "Clear the log",
             "Exit"
         }; 

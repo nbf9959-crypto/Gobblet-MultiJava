@@ -2,7 +2,7 @@
 
 ### Introduction 
 
-The Gobble-MultiJava program is a web application game resembling the look and logic of the classic Gobble board game. The program is implemented using several stacks. 
+The Gobble-MultiJava program is a web application game resembling the look and logic of the classic Gobble Board Game. The program is implemented using several stacks. 
 
 Authors: 
 
