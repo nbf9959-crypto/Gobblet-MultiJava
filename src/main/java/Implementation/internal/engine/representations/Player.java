@@ -1,32 +1,46 @@
 package implementation.internal.engine.representations;
 
 import java.util.List;
-import java.sql.Struct;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 public class Player {
     
-    private Group title;
+    public final Group title;
+    public final String ID; 
+
     private Piece[] collection; 
 
-    private int score; 
-
     public Player(Group title, String id) {
-        this.title = title; this.collection = new Piece[3];
+        this.title = title; this.ID = id; 
+        
+        this.collection = new Piece[3];
         this.initiate();
     }
 
-    public void initiate() {
-        String[] STRUCTURE = {"MICRO", "SMALL", "MEDIUM", "BIG"};
+    private void initiate() {
+        String[] STRUCTURE = {"TINY", "SMALL", "MEDIUM", "BIG"};
+        AtomicInteger counter = new AtomicInteger(1); 
 
         List<List<Piece>> mapping = new ArrayList<>();
        
         for(String classification : STRUCTURE) {
-            List<Piece> pieces = Stream.generate(() -> new Piece("8", PieceClassification.valueOf(classification), title)).limit(3).toList();
+            List<Piece> pieces = Stream.generate(() -> {
+                int tracking = counter.get(); 
+                String identifying = String.format("%s-%s-%s", this.title.toString().charAt(0), classification.charAt(0), tracking);
+
+                counter.incrementAndGet();
+
+                return new Piece(
+                    identifying, 
+                    PieceClassification.valueOf(classification), 
+                    title
+                );
+            }).limit(3).toList();
+
+            counter.set(1);
             mapping.add(pieces);
         };
 
@@ -38,17 +52,38 @@ public class Player {
         }
     }
 
-    @Override
-    public String toString() {
-        return String.format("Player's pieces: %s", Arrays.asList(collection));
+    public Piece pick(String selection) {
+        Piece selected=null; 
+        for(int i = 0; i < collection.length; i++) {
+            if(collection[i].getId().equals((selection))) {
+                selected = collection[i]; collection[i] = selected.picked(); break;
+            }
+        }
+
+        return selected; 
     }
 
-    // public static String assigner() {
+    public boolean hasPiece(String selection) {
+        for(int i = 0; i < collection.length; i++) {
+            if(collection[i] != null && collection[i].getId().equals((selection))) {
+                return true; 
+            }
+        }
 
-    // }
+        return false; 
+    }
 
-    public static void main(String[] args) {
-        Player white = new Player(Group.WHITE, "e");
+    public Piece[] getSide() {return this.collection;}
+
+    @Override
+    public String toString() {
+        return String.format("%s's pieces: %s", this.ID, Arrays.asList(collection));
+    }
+
+    /* Quick Execution/Check for the Player Class */
+
+    public static void main(String[] args) {  
+        Player white = new Player(Group.WHITE, "player-34#");
         System.out.println(white);
     }
 }

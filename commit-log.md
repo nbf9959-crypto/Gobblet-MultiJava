@@ -12,4 +12,6 @@ Just a guide file to describe and register each commit to avoid confusion and of
 
 `commit 0.4`: Server implementation added, including player registration, matchmaking, game sessions, JSON communications, and unit tests.
 
-`commit 0.5`: Almost-complete engine implementation and non-functional client interface added
+`commit 0.5`: Almost-complete engine implementation and non-functional client interface added (invalid commit - old version accidentally pushed)
+
+`commit 0.6`: Correction for the commit 0.5; reverted the action of accidentally overwrite the local copy and pushed a old version.

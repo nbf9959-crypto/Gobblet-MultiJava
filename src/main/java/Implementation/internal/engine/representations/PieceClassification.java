@@ -4,5 +4,5 @@ public enum PieceClassification {
     BIG,
     MEDIUM, 
     SMALL, 
-    MICRO
+    TINY
 }

@@ -1,7 +1,6 @@
 package implementation.internal.engine.representations;
 
 public class Piece {
-
     private String id; 
 
     private PieceClassification classification; 
@@ -14,8 +13,12 @@ public class Piece {
         this.id = id; 
     }
 
-    public PieceClassification getClassification() {
-        return this.classification;
+    public PieceClassification getClassification() {return this.classification;}
+
+    public Group getGroup() {return this.group;}
+
+    public String getId() {
+        return this.id;
     }
 
     public boolean gobble(Piece piece) {
@@ -27,7 +30,11 @@ public class Piece {
         return false; 
     }
 
-    public Piece pick() {
+    public String getGobbled() {
+        return this.gobbled.toString();
+    }
+
+    public Piece picked() {
         Piece discarded = this.gobbled; 
         this.gobbled = null; 
 
@@ -35,7 +42,7 @@ public class Piece {
     }
 
     public static double toWeight(PieceClassification classification) {
-        String[] REFERENCES = {"BIG:1", "MEDIUM:0.75", "SMALL:0.5", "MICRO:0.25"}; 
+        String[] REFERENCES = {"BIG:1", "MEDIUM:0.75", "SMALL:0.5", "TINY:0.25"}; 
     
         for(String item : REFERENCES) {
 
@@ -51,10 +58,12 @@ public class Piece {
 
     @Override
     public String toString() {
-        return String.format("%s's %s piece - gobbled: %s", this.group, this.classification, this.gobbled == null ? null : this.gobbled);
+        return this.id;
     }
 
-    public static void main() {
+    /* Quick Execution/Check for the Piece Class */
+
+    public static void main() { 
         Piece piece = new Piece("5", PieceClassification.BIG, Group.WHITE);
         System.out.println(piece);
     }

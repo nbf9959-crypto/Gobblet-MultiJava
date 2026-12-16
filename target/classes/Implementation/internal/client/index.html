@@ -3,11 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game | Gobblet-MultiJava</title>
+    <title>Client [game] | Gobblet-MultiJava</title>
+    <link rel="icon" type="image/png" href="./internal/assets/Java-mascot-duke.png">
+    <link rel="stylesheet" href="./internal/styling.css">
 </head>
 <body>
+    <header>
+        <div class="left-section">
+            <div class="logo-palceholder">
+                <img src="./internal/assets/Java-mascot-duke.png">
+                <h3>Gobblet-MultiJava &lt;E&gt;</h3>
+            </div>
+            
+        </div>
+        <div class="right-section">
+            <div class="server-connection-indicator">
+                <span>Connection: Player 245#</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check preview-icon"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+        </div>
+    </header>
     <main>
-        
+        <div class="interface">
+            <div class="board-container">
+                <div id="left-side" class="player-side">
+                    <div class="piece" id="white"></div>
+                    <div class="piece" id="white"></div>
+                    <div class="piece" id="white"></div>
+                </div>
+                <div class="board">
+                    
+                </div>
+                <div id="right-side" class="player-side">
+                    <div class="piece" id="black"></div>
+                    <div class="piece" id="black"></div>
+                    <div class="piece" id="black"></div>
+                </div>
+            </div>
+            <div class="underneath-information-section">
+                <span>Current Turn: Player 245# [YOU]</span>
+            </div>
+        </div>
     </main>
+    <footer>
+        <span>Developed as a frontend interface for the multithreaded-server game API Gobblet-MultiJava:</span>
+        <a href="https://github.com/nbf9959-crypto/Gobblet-MultiJava">Link to the project</a>
+    </footer>
+    <script src="./internal/interaction.js"></script>
 </body>
 </html>
