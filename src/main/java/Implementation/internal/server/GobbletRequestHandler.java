@@ -1,17 +1,24 @@
 package implementation.internal.server;
 
+import java.util.Arrays;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
+
+import java.lang.reflect.Type;
 
 import implementation.internal.server.internal.HttpRequest;
 import implementation.internal.server.internal.RequestHandler;
-
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 
 public class GobbletRequestHandler implements RequestHandler {
 
@@ -38,14 +45,20 @@ public class GobbletRequestHandler implements RequestHandler {
             return "OK";
         }
 
+        if (method == HttpRequest.Method.GET && uri.equals("/json-response-test")) {
+            return "{\"error\":\"Register first.\"}";
+        }
+
         // Check both the request method and the path.
         boolean register = method == HttpRequest.Method.POST && uri.equals("/register");
         boolean join = method == HttpRequest.Method.POST && uri.equals("/join");
         boolean check = method == HttpRequest.Method.GET && uri.equals("/pair");
         boolean quit = method == HttpRequest.Method.POST && uri.equals("/quit");
 
+        boolean movement = method == HttpRequest.Method.POST && uri.equals("session/piece-place");
+        boolean update = method == HttpRequest.Method.GET && uri.equals("session/update");
         // HttpWebServer sends a 404 if we return null.
-        if (!register && !join && !check && !quit) {
+        if (!register && !join && !check && !quit && !movement && !update) {
             return null;
         }
 
@@ -80,6 +93,14 @@ public class GobbletRequestHandler implements RequestHandler {
                 gameManager.joinGame(playerId);
             }
 
+            if(movement) {
+                return placementSubmissionProcessing(request);
+            }
+
+            if(update) {
+                return gameManager.getSession(playerId).getUpdate();
+            }
+
             if (gameManager.isWaiting(playerId)) {
                 return "{\"pair\":false,\"status\":\"WAITING\"}";
             }
@@ -93,6 +114,40 @@ public class GobbletRequestHandler implements RequestHandler {
 
         } finally {
             lock.unlock();
+        }
+    }
+
+    private String placementSubmissionProcessing(HttpRequest request) {
+
+        String type = request.getHeader("content-type");
+
+        if (type == null ||
+                !type.split(";", 2)[0].trim().equalsIgnoreCase("application/json")) {
+            return registrationError("Send application/json.");
+        }
+
+        try {
+            // Read the JSON so we can get the player's name from "registration".
+            JsonObject data = gson.fromJson(request.getBody(), JsonObject.class);
+
+            if (data == null) {
+                return registrationError("Please enter a name.");
+            }
+
+            String id = data.get("id").getAsString();
+            String option = data.get("option").getAsString(); 
+
+            String piece = data.get("piece").getAsString();
+
+            String raw = data.get("coordinate").getAsString();
+            int[] coordinate = new int[] {Integer.parseInt(raw.split(",")[0]), Integer.parseInt(raw.split(",")[1])};
+
+            return gameManager.getSession(playerId).interaction(id, piece, coordinate, option); 
+        } catch (JsonParseException error) {
+            return registrationError("Invalid JSON.");
+
+        } catch (IllegalArgumentException error) {
+            return registrationError(error.getMessage());
         }
     }
 
@@ -153,4 +208,17 @@ public class GobbletRequestHandler implements RequestHandler {
         // Gson handles any quotes or line breaks in the error message.
         return gson.toJson(response);
     }
+    
+    JsonDeserializer<int[]> deserializer = (JsonElement json, Type typeOfT, JsonDeserializationContext context) -> {
+    if (json.isJsonArray()) {
+        JsonArray jsonArray = json.getAsJsonArray();
+        int[] result = new int[jsonArray.size()];
+        for (int i = 0; i < jsonArray.size(); i++) {
+            JsonElement elem = jsonArray.get(i);
+            result[i] = elem.isJsonNull() ? 0 : elem.getAsInt();
+        }
+        return result;
+    }
+    return new int[0];
+};
 }

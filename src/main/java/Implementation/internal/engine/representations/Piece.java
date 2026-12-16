@@ -22,7 +22,7 @@ public class Piece {
     }
 
     public boolean gobble(Piece piece) {
-        if(Piece.toWeight(piece.getClassification()) < Piece.toWeight(this.classification)) {
+        if(this.gobbled == null && Piece.toWeight(piece.getClassification()) < Piece.toWeight(this.classification) ) {
             this.gobbled = piece;
             return true;
         }

@@ -37,6 +37,7 @@ public class ConsoleInterface {
                     }
 
                     system.open(HTMLCLIENT); 
+                    system.open(HTMLCLIENT); 
                 break; 
 
                 case "2":

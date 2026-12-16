@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Client [game] | Gobblet-MultiJava</title>
+    <title>Client [player-245#] | Gobblet-MultiJava</title>
     <link rel="icon" type="image/png" href="./internal/assets/Java-mascot-duke.png">
     <link rel="stylesheet" href="./internal/styling.css">
 </head>
@@ -18,13 +18,29 @@
         </div>
         <div class="right-section">
             <div class="server-connection-indicator">
-                <span>Connection: Player 245#</span>
+                <span>Connection: http://localhost:9914</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check preview-icon"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
         </div>
     </header>
     <main>
-        <div class="interface">
+        <div class="initiation-screen">
+                <div class="init-message">
+                    <span>Attempting to connect to the server at <a href="http://localhost:9914">localhost:9914</a></span>
+                    <small id="mini-server-connector-indication">Loading...</small>
+                    <button id="connection-attempt">Retry</button>
+                </div>
+            </div>
+        <div class="registration-screen">
+            <div class="registration-interface">
+                <h3>Enter an name to join a Gobblet session!</h3>
+                <div class="input-entry">
+                    <input type="text" placeholder="Enter an name here...">
+                </div>
+                <button>Register and proceed!</button>
+            </div>
+        </div>
+        <div class="session-interface">
             <div class="board-container">
                 <div id="left-side" class="player-side">
                     <div class="piece" id="white"></div>
@@ -42,6 +58,35 @@
             </div>
             <div class="underneath-information-section">
                 <span>Current Turn: Player 245# [YOU]</span>
+                <select id="endpoint-collection-testing-selector">
+                    <option value="/join">join</option>
+                    <option value="/register">register</option>
+                    <option value="/pair">pair</option>
+                    <option value="/quit">quit</option>
+                    <option value="/update">update</option>
+                    <option value="/json-response-test">json-response-test</option>
+                    <option value="/placement-submission">placement-submission</option>
+                </select>
+                <button id="endpoint-testing-btn">Get a response...</button>
+            </div>
+        </div>
+        <div class="notification-overlay">
+            <div class="notif-popup">
+                <div class="top-section">
+                    <div class="notif-placeholder">
+                        <img src="./internal/assets/Java-mascot-duke.png">
+                         <span>Gobblet-MultiJava Notification !</span>
+                    </div>
+                    <div class="close-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </div>
+                </div>
+                <div class="body-section">
+                    <div class="notification">
+                        <span>The opponent has disconnected!</span>
+                    </div>
+                </div>
+                
             </div>
         </div>
     </main>

@@ -3,8 +3,14 @@ package implementation.internal.server;
 import implementation.internal.server.internal.HttpWebServer;
 
 public class GobbletServer {
+
+    private int PORT = 9914; 
+
+    public void execution() {
+        HttpWebServer instance = new HttpWebServer(this.PORT, GobbletRequestHandler::new); 
+        instance.start(); 
+    }
     public static void main(String[] args) {
-        HttpWebServer server = new HttpWebServer(8081, GobbletRequestHandler::new);
-        server.start();
+        GobbletServer server = new GobbletServer(); server.execution();
     }
 }

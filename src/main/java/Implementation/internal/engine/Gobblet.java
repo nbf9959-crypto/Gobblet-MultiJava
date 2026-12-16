@@ -13,11 +13,11 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 
 public class Gobblet {
-    private String identification;
-
     private Piece[][] board;
     private boolean completeness; 
 
@@ -27,29 +27,20 @@ public class Gobblet {
     
     private Map<String, String> movements; 
 
-    private Group outcome = null; 
+    private String outcome = null; 
     
-    public Gobblet(String id) {
-        this.identification = id; 
+    public Gobblet(String player1, String player2) {
+        this.board = new Piece[4][4]; 
+        
+        this.players = new Player[2]; 
+        this.players[0] = new Player(Group.WHITE, player1); this.players[1] = new Player(Group.BLACK, player2);
 
-        this.board = new Piece[4][4]; this.players = new Player[2];
         this.completeness = false; 
         
         Random generator = new Random(); 
 
         this.current = generator.nextInt(2);
     }
-
-    public void initiate(Player cli1, Player cli2) {
-        this.players[0] = cli1; this.players[1] = cli2; 
-    }
-
-    // public void movementRegister(Player player) {
-    //     String log = String.format("Player %s - placed a % at %s on the board", "white", "white-medium", "[2,1]"); 
-    //     int iteration = movements.size();
-
-    //     movements.put(String.format("movement %s#", iteration), log); 
-    // }
 
     private Piece pick(int[] coordinate) {
         Piece selected = this.board[coordinate[0]][coordinate[1]];
@@ -150,7 +141,7 @@ public class Gobblet {
                 if(tracking[0] == 4 || tracking[1] == 4 ) {
                     for(int x = 0; x < tracking.length; x++) {
                         if(tracking[x] == 4) {
-                            this.outcome = players[x].title; this.completeness = true;
+                            this.outcome = players[x].ID; this.completeness = true;
                         }
                     }
                 }
@@ -162,19 +153,41 @@ public class Gobblet {
         return this.board; 
     }
 
+    public Map<String,Piece[]> getSides() {
+        Map<String, Piece[]> sides = new LinkedHashMap<>(); 
+        sides.put(this.players[0].ID, this.players[0].getSide());
+        sides.put(this.players[1].ID, this.players[1].getSide());
+
+        return sides; 
+    }
+
     public Player[] getPlayers() {
         return this.players; 
+    }
+
+    public Player getPlayerById(String id) {
+        for(int i = 0; i < this.players.length; i++) {
+            if(this.players[i].ID.equals(id)) {
+                return this.players[i];
+            }
+        }
+
+        return null; 
     }
 
     public boolean getCompleteness() {
         return this.completeness;
     }
 
-    public Group getWinner() {
+    public String getTurn() {
+        return this.players[current].ID; 
+    }
+
+    public String getWinner() {
         return this.outcome;
     }
 
-    /* Gobblet Class's standalone, console-interaction interface */
+    /* Gobblet Class's standalone, console-interactive interface */
 
     public void standalone() throws Exception {
         String TEMPLATE = """
@@ -239,7 +252,7 @@ public class Gobblet {
                         if(i > 0 && this.attempt("external", selection, coordinates)) {
                             this.current = (this.current == 1) ? 0 : 1; 
                         } else { 
-                            System.out.println("\n>> Forddiden Operation! <<\n");
+                            System.out.println("\n>> Foribbiden Operation! <<\n");
                         }
                     } else {
                         System.out.println("\n>> The piece don't exist! <<\n");
@@ -255,13 +268,23 @@ public class Gobblet {
         }
     }
 
+    private static String escapeJson(String input) {
+    return input.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
+    }
+
     /* Quick execution/check for the Gobblet Class */
 
     public static void main(String[] args) throws Exception { 
-        Gobblet instance = new Gobblet("fwefwe");
-        Player client1 = new Player(Group.WHITE, "JWE-43"); Player client2 = new Player(Group.BLACK, "BWE-73");
+        Gobblet instance = new Gobblet("JWE-43", "BWE-73");
+        // instance.standalone();
 
-        instance.initiate(client1, client2); 
-        instance.standalone();
+        String jsonArray = Arrays.stream(instance.getPlayers()[0].getSide())
+            .map(obj -> obj == null ? "null" : "\"" + escapeJson(obj.toString()) + "\"")
+            .collect(Collectors.joining(", ", "[", "]"));
+
+        System.out.println(Arrays.asList(jsonArray)); 
     }
 }

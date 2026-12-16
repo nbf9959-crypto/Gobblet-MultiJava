@@ -62,6 +62,20 @@ public class GameManager {
         }
     }
 
+    // public GameSession sessionInteraction(String playerId) {
+    //     GameSession session = getSession(playerId); 
+
+    //     lock.lock();
+
+    //     try {
+           
+    //     } 
+    //     finally 
+    //     {
+    //         lock.unlock();
+    //     }
+    // }
+
     //Check if a player is waiting for an opponent
     public boolean isWaiting(String playerId) {
         lock.lock();

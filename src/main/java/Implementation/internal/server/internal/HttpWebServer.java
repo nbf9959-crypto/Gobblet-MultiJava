@@ -76,7 +76,7 @@ public class HttpWebServer {
     public void start() {
         ExecutorService executor = Executors.newCachedThreadPool();
         try(ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Listening on " + port);
+            System.out.println("Server listening on " + port);
 
             while (true) {
                 Socket clientSocket = serverSocket.accept();
