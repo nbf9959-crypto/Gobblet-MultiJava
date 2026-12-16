@@ -1,4 +1,4 @@
-package implementation;
+package Implementation;
 
 import implementation.internal.server.GameManager;
 import implementation.internal.server.GameSession;

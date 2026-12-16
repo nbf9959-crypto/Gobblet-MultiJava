@@ -1,4 +1,4 @@
-package implementation.internal.server;
+package implementation.internal.server.internal;
 
 import java.io.BufferedReader;
 import java.io.Closeable;

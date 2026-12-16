@@ -1,4 +1,4 @@
-package implementation.internal.server;
+package implementation.internal.server.internal;
 
 public interface RequestHandler {
     public String handleRequest(HttpRequest request);

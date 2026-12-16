@@ -11,3 +11,5 @@ Just a guide file to describe and register each commit to avoid confusion and of
 `commit 0.3`: Engine module's foundation established and additional assets added
 
 `commit 0.4`: Server implementation added, including player registration, matchmaking, game sessions, JSON communications, and unit tests.
+
+`commit 0.5`: Almost-complete engine implementation and non-functional client interface added

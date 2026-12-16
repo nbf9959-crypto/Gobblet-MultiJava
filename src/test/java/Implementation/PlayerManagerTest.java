@@ -1,4 +1,4 @@
-package implementation;
+package Implementation;
 import implementation.internal.server.PlayerManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
