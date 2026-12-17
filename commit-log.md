@@ -19,3 +19,5 @@ Just a guide file to describe and register each commit to avoid confusion and of
 `commit 0.7`: Pushed some additional implementations to assists with documentation writing. 
 
 `commit 0.8`: Project pushed. 
+
+`commit 0.9`: Project's implementations polished and fixed

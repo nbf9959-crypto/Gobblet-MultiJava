@@ -64,6 +64,7 @@ body {
             border: 2px solid rgb(0, 0, 0);
             padding: 4px 10px;
             cursor: pointer;
+            box-shadow: 4px 4px black;
         } 
     }
 
@@ -242,46 +243,7 @@ body {
                         flex-direction: row;
 	                }
 
-                    .black-piece {
-                        background: rgb(75, 75, 75);
-                        border: solid #262626 10px;
-                        outline: dashed 2px transparent;
-                        outline-offset: 2px;
-                        border-radius: 50%;
-                    }
                     
-                    .white-piece { 
-                        background: rgb(238, 238, 238);
-                        border: solid #dedcdc 10px;
-                        outline: dashed 2px transparent;
-                        outline-offset: 2px;
-                        border-radius: 50%;
-                    }
-
-                    .black-piece:hover, .white-piece:hover {
-                        outline-color: #282828;
-                        cursor: pointer;
-                    }
-
-                    #big { 
-                        width: 90px;
-                        height: 90px;
-                    }
-
-                    #medium {
-                        width: 60px;
-                        height: 60px;
-                    }
-
-                    #small {
-                        width: 40px;
-                        height: 40px;
-                    }
-
-                    #tiny {
-                        width: 25px;
-                        height: 25px;
-                    }
                 }
 
                 #left-side {
@@ -305,6 +267,9 @@ body {
                         height: 130px;
                         border:  1px dashed #dadada;
                         cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
                     }
 
                     #block:hover {
@@ -317,6 +282,49 @@ body {
                     box-shadow: -4px 4px black;
                     padding: 4px;
                     border: solid 2px;
+                }
+
+                .black-piece {
+                    background: rgb(75, 75, 75);
+                    border: solid #262626 10px;
+                    outline: dashed 2px transparent;
+                    outline-offset: 2px;
+                    border-radius: 50%;
+                    width: 90px;
+                    height: 90px;
+                }
+                    
+                .white-piece { 
+                    background: rgb(238, 238, 238);
+                    border: solid #dedcdc 10px;
+                    outline: dashed 2px transparent;
+                    outline-offset: 2px;
+                    border-radius: 50%;
+                }
+
+                .black-piece:hover, .white-piece:hover {
+                    outline-color: #282828;
+                    cursor: pointer;
+                }
+
+                #big { 
+                    width: 90px;
+                    height: 90px;
+                }
+
+                #medium {
+                    width: 60px;
+                    height: 60px;
+                }
+
+                #small {
+                    width: 40px;
+                    height: 40px;
+                }
+
+                #tiny {
+                    width: 25px;
+                    height: 25px;
                 }
             }
        }
@@ -447,3 +455,17 @@ body {
     transform: rotate(360deg);
   }
 }
+
+.random-circle {
+     background: rgb(75, 75, 75);
+                        border: solid #262626 10px;
+                        outline: dashed 2px transparent;
+                        outline-offset: 2px;
+                        border-radius: 50%;
+                    
+}
+
+#big { 
+                        width: 90px;
+                        height: 90px;
+                    }

@@ -34,7 +34,7 @@ public class Gobblet {
         
         Random generator = new Random(); 
 
-        this.current = generator.nextInt(2);
+        this.current = generator.nextInt(2); //use index to switch between players, to ensure interactions are split fairly
     }
 
     private Piece pick(int[] coordinate) {
@@ -56,17 +56,24 @@ public class Gobblet {
         return null; 
     }
 
-    public boolean isBoardOperationAllowed() {
+    public boolean isBoardOperationAllowed() { //Prevent the first option of selecting piece 'orginating' from the board; there is no piece to begin with wj.
+        
         return Arrays.stream(this.board).filter(Objects::nonNull).flatMap(Arrays::stream).anyMatch(Objects::nonNull); 
     }
 
     private boolean place(int[] coordinate, Piece piece) {
         if(this.board[coordinate[0]][coordinate[1]] != null && piece.gobble(this.board[coordinate[0]][coordinate[1]])) {
-            this.board[coordinate[0]][coordinate[1]] = piece;  return true; 
+            this.board[coordinate[0]][coordinate[1]] = piece;  
+            this.current = (this.current == 1) ? 0 : 1;
+            
+            return true; 
         } 
 
         if(this.board[coordinate[0]][coordinate[1]] == null) {
-            this.board[coordinate[0]][coordinate[1]] = piece; return true; 
+            this.board[coordinate[0]][coordinate[1]] = piece; 
+            this.current = (this.current == 1) ? 0 : 1;
+
+            return true; 
         }
         
         return false; 
@@ -112,7 +119,7 @@ public class Gobblet {
         return false; 
     }
 
-    public void outcome() {
+    public void outcome() { // Use the CombinationWins.java and conversion of the board array into a single array to cross-match alignments against typical win alignments such as row, diagonal and columns
         Piece[] flatten = new Piece[16];
         int i = 0; 
 
@@ -223,10 +230,8 @@ public class Gobblet {
                                 coordinates[1][i] = Integer.parseInt(matcher.group()); i++;  
                             };
 
-                            if(i > 0 && this.attempt("internal", selection, coordinates)) {
-                                this.current = (this.current == 1) ? 0 : 1; 
-                            } else { 
-                                System.out.println("\n>> Forbidden Operation! <<\n");
+                            if(!this.attempt("internal", selection, coordinates)) {
+                                System.out.println("\n>> Forbidden Operation! <<\n"); 
                             }
                         } else {
                             System.out.println("\n>> The piece don't exist! <<\n");
@@ -250,10 +255,8 @@ public class Gobblet {
                             coordinates[0][i] = Integer.parseInt(matcher.group()); i++;  
                         };
 
-                        if(i > 0 && this.attempt("external", selection, coordinates)) {
-                            this.current = (this.current == 1) ? 0 : 1; 
-                        } else { 
-                            System.out.println("\n>> Foribbiden Operation! <<\n");
+                        if(!this.attempt("external", selection, coordinates)) {
+                                System.out.println("\n>> Forbidden Operation! <<\n"); 
                         }
                     } else {
                         System.out.println("\n>> The piece don't exist! <<\n");

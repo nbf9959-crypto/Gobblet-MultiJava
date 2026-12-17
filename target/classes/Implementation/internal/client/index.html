@@ -49,7 +49,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause preview-icon"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg>
                     <!-- <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-loader preview-icon"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg> -->
                 </div>
-                <h2 id="identification-displaying">Assignment: Player 1#</h2>
+                <h2 id="identification-displaying">Assignment: Player#</h2>
                 <span><span id="waiting-queue-status">Status</span> : <span id="waiting-queue-status-message">You are the only player in the queue; this could take a while (or maybe not?)</span></span>
             </div>
         </div>
@@ -57,9 +57,9 @@
             <div class="session-interaction">
                 <div class="board-container">
                     <div id="left-side" class="player-side white-side">
-                        <div class="white-piece picked" draggable='true' id="tiny"></div>
-                        <div class="white-piece" draggable='true' id="big"></div>
-                        <div class="white-piece"draggable='true' id="medium"></div>
+                        <div class="white-piece" id="tiny"></div>
+                        <div class="white-piece"  id="big"></div>
+                        <div class="white-piece" id="medium"></div>
                     </div>
                     <div class="board">
                         <div id="block"></div>
@@ -68,9 +68,7 @@
                         <div id="block"></div>
                         <div id="block"></div>
                         <div id="block"></div>
-                        <div id="block">
-                            <div class="white-piece" id="big">h</div>
-                        </div>
+                        <div id="block"></div>
                         <div id="block"></div>
                         <div id="block"></div>
                         <div id="block"></div>
@@ -81,9 +79,9 @@
                         <div id="block"></div>
                     </div>
                     <div id="right-side" class="player-side black-side">
-                        <div class="black-piece" draggable='true' id="tiny"></div>
-                        <div class="black-piece" draggable='true' id="big"></div>
-                        <div class="black-piece" draggable='true' id="small"></div>
+                        <div class="black-piece" id="tiny"></div>
+                        <div class="black-piece" id="big"></div>
+                        <div class="black-piece" id="small"></div>
                     </div>
                 </div>
                 <div class="underneath-information-section">

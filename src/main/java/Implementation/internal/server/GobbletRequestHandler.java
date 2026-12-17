@@ -1,6 +1,5 @@
 package implementation.internal.server;
 
-import java.util.Arrays;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -12,7 +11,6 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
 
 import java.lang.reflect.Type;
@@ -45,15 +43,11 @@ public class GobbletRequestHandler implements RequestHandler {
             return "OK";
         }
 
-        if (method == HttpRequest.Method.GET && uri.equals("/json-response-test")) {
-            return "{\"error\":\"Register first.\"}";
-        }
-
         // Check both the request method and the path.
         boolean register = method == HttpRequest.Method.POST && uri.equals("/register");
         boolean join = method == HttpRequest.Method.GET && uri.equals("/join");
         boolean check = method == HttpRequest.Method.GET && uri.equals("/pair");
-        boolean quit = method == HttpRequest.Method.POST && uri.equals("/quit");
+        boolean quit = method == HttpRequest.Method.GET && uri.equals("/quit");
 
         boolean movement = method == HttpRequest.Method.POST && uri.equals("/session/piece-place");
         boolean update = method == HttpRequest.Method.GET && uri.equals("/session/update");
@@ -94,11 +88,15 @@ public class GobbletRequestHandler implements RequestHandler {
             }
 
             if(movement) {
-                return placementSubmissionProcessing(request);
+                if(gameManager.isPaired(playerId))  {
+                    return placementSubmissionProcessing(request);
+                }
             }
 
             if(update) {
-                return gameManager.getSession(playerId).getUpdate();
+                if(gameManager.isPaired(playerId)) {
+                    return gameManager.getSession(playerId).getUpdate();
+                }
             }
 
             if (gameManager.isWaiting(playerId)) {

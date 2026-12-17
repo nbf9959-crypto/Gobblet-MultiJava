@@ -1,6 +1,6 @@
 package implementation.internal.engine.representations;
 
-public enum CombinationWins {
+public enum CombinationWins { // Combination Wins Lookup table, useful for single-loop checking 
 
     TABLE(new int[][] {
         {0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10, 11}, {12, 13, 14, 15}, //Rows

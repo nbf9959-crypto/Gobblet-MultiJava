@@ -7,6 +7,7 @@ const execution = () => {
     const ENDPOINTS = ["/ping", "/register", "/join", "/pair", "/quit", "/session/piece-place", "/session/update"];
 
     let identification; 
+    let state;
 
     const notificationalerter = (notification, overlay=false) => {
         let component = document.querySelector(".notification-overlay"); 
@@ -35,7 +36,7 @@ const execution = () => {
             }).then((result) => format ? result.json() : result.text()).then((data) => {
                 passover(data);
             }).catch((error) => {
-                console.log(error); notificationalerter(`communicator: ${error}`);
+                console.log(error); notificationalerter(`${error}`);
             });;
 
             return; 
@@ -50,7 +51,7 @@ const execution = () => {
         }).then((result) => format ? result.json() : result.text()).then((data) => {
             passover(data);
         }).catch((error) => {
-            console.log(error); notificationalerter(`communicator: ${error}`); console.log(error);
+            console.log(error); notificationalerter(`${error}`); console.log(error);
         });
     }
 
@@ -68,7 +69,7 @@ const execution = () => {
             if(!data?.connection) {
                 identification = null; 
                 
-                notificationalerter("Session & registratio erased!");
+                notificationalerter("Session & registration erased!");
                 stageVisibilityController(0);
             }
         }
@@ -77,87 +78,113 @@ const execution = () => {
     }
 
     const gobbletSessionManagement = () => {
-        let state = {"board":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"sides":{"player1#":["W-B-1","W-B-2","W-B-3"],"player2#":["B-B-1","B-B-2","B-B-3"]},"turn":"player1#"}; /* D
         let selections = []; 
 
         const PIECECLASSIFICATION = {t:"tiny", s:"small", m:"medium", b:"big"}; 
 
-        const updating = (data) => {
-            if(data) {
-                state = data; 
-            }
-        }; 
+        let currentPlayerDisplayer = document.querySelector(".underneath-information-section");
 
-        const piececomponent = (classification, group) => {
-            let template = document.createElement("template"); let structuring  = `<div class="${group}-piece" draggable='true' id="${PIECECLASSIFICATION[classification.split("-")[1].toLowerCase()]}"></div>`; 
+        const placement = () => { 
+            let validator = (data) => {
+                if (!data?.attempt) {
+                    notificationalerter(data?.reason); return; 
+                }
+
+                if(data.outcome) {
+                    notificationalerter(`And...${data?.id} is the winner!`); return;
+                }
+
+                communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
+            }
+
+            let payload = {
+                id: identification,
+                option: selections[0].source,
+                piece: selections[0].piece,
+                coordinate: selections[1]
+            }
+
+            communicator(payload, "POST", "application/json", ENDPOINTS[5], true, validator);
+        }
+
+        const piececomponent = (classification, group, relevation) => {
+            let template = document.createElement("template"); let structuring = `<div class="${group}-piece" draggable='true' id="${PIECECLASSIFICATION[classification.split("-")[1].toLowerCase()]}"></div>`; 
             template.innerHTML = structuring.trim();
 
-            template.content.firstElementChild.onclick = () => {
-                selections[0] = classification; console.log(selections)
+            if(relevation == "external") {
+                template.content.firstElementChild.onclick = () => {
+                    selections[0] = {piece: classification, source: relevation};
+                }   
             }
 
             return  template.content.firstElementChild; 
         }
 
-        const placing = () => {
-
-        }
-
-        const boardPopulating = () => { 
-            let board = document.querySelector(".board");
+        const boardPopulating = (board) => { 
+            let element = document.querySelector(".board");
 
             console.log("wfw3");
-            console.log(state.board.length);
+            console.log(board)
             
-            if(state.board != null) {
-                board.innerHTML = '';
+            if(board != null) {
+                element.innerHTML = '';
                 console.log("triggered..."); 
 
-                for(let r = 0; r < state?.board.length; r++) {
-                    for(let c = 0; c < state?.board[0].length; c++) {
+                for(let r = 0; r < board.length; r++) {
+                    for(let c = 0; c < board[0].length; c++) {
                         let block = document.createElement("div"); block.id="block";
                         block.onclick = () => {
-                            selections[1] =`${r},${c}`; console.log(selections);
+                            selections[1] =`${r},${c}`; placement(); 
                         }
 
-                        board.appendChild(block);
+                        if(board[r][c] != null) {
+                            block.append(piececomponent(board[r][c], (board[r][c].split("-")[0] == "W") ? "white" : "black", "internal"));
+                        }
+
+                        element.appendChild(block);
                     }
                 }
             }
         }
 
-        const sidePopulating = () => {
-            let sides = {white: [], black: []}; 
+        const sidePopulating = (sides) => {
+            let group = {white: [], black: []}; 
 
-            for (const [key, value] of Object.entries(state.sides)) {
+            for (const [key, value] of Object.entries(sides)) {
                 value.forEach((piece) => {
                     if(piece != null && piece.split("-")[0] == "W") {
-                        sides.white.push(piece);
+                        group.white.push(piece);
                     } else {
                         if(piece != null) {
-                           sides.black.push(piece);
+                           group.black.push(piece);
                         }
                     }
                 })
             }
 
-            for (const [key, value] of Object.entries(sides)) {
+            for (const [key, value] of Object.entries(group)) {
                 let side = document.querySelector(`.${key}-side`); 
                 side.innerHTML = '';
 
                 console.log(key); 
 
                 value.forEach((piece) => {
-                    document.querySelector(`.${key}-side`).append(piececomponent(piece, key));
+                    document.querySelector(`.${key}-side`).append(piececomponent(piece, key, "external"));
                 }); 
             }
         }
 
-        const placement = () => { 
-            let payload = {}
-        }
+        const updating = (data) => {
+            if(data?.board) {
+                boardPopulating(data?.board);
+                sidePopulating(data?.sides);
 
-        // communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
+                currentPlayerDisplayer.textContent = `Current Turn: ${data?.turn} ${data?.turn == identification ? "[you]" : ''}`;
+            }
+        }; 
+
+       
+        communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
         boardPopulating();
         sidePopulating();
     }
@@ -166,6 +193,8 @@ const execution = () => {
         const INTERVAL = 8; 
         let cuttoff = 0; 
         
+        document.querySelector("#identification-displaying").textContent = `Assignment: ${identification}`;
+
         let status = document.querySelector("#waiting-queue-status-message"); 
 
         const polling = (data) => { 
@@ -215,7 +244,7 @@ const execution = () => {
         let interface = document.querySelector(".registration-interface"); 
 
         const sessionTerminationInitiate = () => {
-            let btn = document.querySelector("right-section").children[0];
+            let btn = document.querySelector(".right-section").children[0];
 
             if(btn.id = "termination-disabled") {
                 btn.id = "termination"; 

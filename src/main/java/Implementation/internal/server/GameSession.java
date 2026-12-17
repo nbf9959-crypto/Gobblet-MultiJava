@@ -3,9 +3,6 @@ package implementation.internal.server;
 import implementation.internal.engine.Gobblet;
 import implementation.internal.engine.GobbletState;
 
-import java.util.Arrays;
-import java.util.Map;
-
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -110,6 +107,8 @@ public class GameSession {
         } else {
             return String.format("{\"outcome\":true,\"id\":\"%s\"}", game.getWinner());
         }
+
+        game.outcome();
 
         return null;
     }

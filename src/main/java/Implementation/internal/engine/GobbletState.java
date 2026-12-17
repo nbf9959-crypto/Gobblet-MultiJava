@@ -17,13 +17,13 @@ public class GobbletState {
         this.turn = instance.getTurn(); formatter(instance);
     }
 
-    private void formatter(Gobblet instance) {
+    private void formatter(Gobblet instance) { // Format the object and map content of the Gobblet instance into string format, esay for JSON Serialization 
 
         String[][] formatted = new String[2][3];
 
         for (int y = 0; y < instance.getBoard()[0].length; y++) {
             for (int x = 0; x < instance.getBoard()[0].length; x++) {
-                board[y][x] = instance.getBoard()[y][x] != null ? instance.getBoard()[y][x].toString() : null; 
+                board[y][x] = instance.getBoard()[y][x] != null ? instance.getBoard()[y][x].toString() : null;
             }
         }
 
@@ -41,7 +41,7 @@ public class GobbletState {
     public static void main(String[] args) {
         Gson gson = new Gson(); GobbletState instance = new GobbletState(new Gobblet("Imperial-Japan", "Soviet-Union"));
 
-        String update = gson.toJson(instance);
+        String update = gson.toJson(instance); //A full JSON representation, highly usable for web communication / API 
         System.out.println(update);
     }
 }

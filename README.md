@@ -1,10 +1,8 @@
-## A README for Gobble-MultiJava... 
-
-
+## A README for Gobblet-MultiJava
 
 ### Introduction 
 
-
+![alt text](./assets/Gobblet-MultiJava-Web-Application-Screenshot.png)
 
 The Gobble-MultiJava program is a web application game resembling the look and logic of the classic Gobble Board Game. While its main purpose is entertainment, the program implementation is learning material, enabling the authors an opportunity to learn and interact with the programming language while exploring/implementing critical concepts such as multithreading, OOP, and networking.
 
@@ -16,6 +14,8 @@ Authors:
 * Nathaniel Facey: nbf9959@rit.edu
 
 ### Architecture 
+
+![alt text](./assets/diagrams-and-illustrations/System-Modules-Breakdown.webp)
 
 
  The program is implemented using several stacks across several portions. The project is split into three portions: client, server, and engine. 
@@ -130,6 +130,10 @@ The session can be repeated, either by using the termination button to clear off
 ### Known Limitations 
 
 While the clients can access details from the server regarding game state and session information, they cannot access a real-time state at the same time due to the nature of stateless HTTP communication. This can be bypassed by using long polling, where, between submitted movements, the client would poll the server to get the real-time state before making the next movement. 
+
+In addition, the server keeps registered clients in memory, regardless of whether clients were disconnected or abandoned. This leads to an accumulation of players registered in subsequent sessions, despite there being a small pool of actual clients. 
+
+---
 
 
 #### Commit Naming Standard (optional but preferred)

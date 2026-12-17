@@ -16,7 +16,7 @@ public class Player {
     public Player(Group title, String id) {
         this.title = title; this.ID = id; 
         
-        this.collection = new Piece[3];
+        this.collection = new Piece[3]; // Follow the real life characteristic of a Gobblet board, the side of a player is onlu occupied by three external pieces
         this.initiate();
     }
 
@@ -27,7 +27,7 @@ public class Player {
         List<List<Piece>> mapping = new ArrayList<>();
        
         for(String classification : STRUCTURE) {
-            List<Piece> pieces = Stream.generate(() -> {
+            List<Piece> pieces = Stream.generate(() -> { // Use stream to quickly generatoe three pieces of each classificatiob -> three piece per four types; translated to about twelve pieces.
                 int tracking = counter.get(); 
                 String identifying = String.format("%s-%s-%s", this.title.toString().charAt(0), classification.charAt(0), tracking);
 
@@ -44,7 +44,7 @@ public class Player {
             mapping.add(pieces);
         };
 
-        for(int x = 1; x < STRUCTURE.length; x++) { /* Execute the process of enabling a bigger piece's gobbling of its smaller sibling. Ex: BIG.gabble(MEDIUM.gabble(SMALL.gabble(MICRO)))...not literal in implementation context*/
+        for(int x = 1; x < STRUCTURE.length; x++) { // Execute the process of enabling a bigger piece's gobbling of its smaller sibling. Ex: BIG.gabble(MEDIUM.gabble(SMALL.gabble(MICRO)))...not literal in implementation context
             for(int y = 0; y < 3; y++) {
                 mapping.get(x).get(y).gobble(mapping.get(x - 1).get(y));
                 collection[y] = mapping.get(3).get(y);
@@ -52,7 +52,7 @@ public class Player {
         }
     }
 
-    public Piece pick(String selection) {
+    public Piece pick(String selection) { // A quick receiving of the piece from the side
         Piece selected=null; 
         for(int i = 0; i < collection.length; i++) {
             if(collection[i].getId().equals((selection))) {

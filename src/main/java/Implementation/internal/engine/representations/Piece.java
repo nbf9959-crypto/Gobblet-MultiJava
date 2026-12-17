@@ -22,7 +22,7 @@ public class Piece {
     }
 
     public boolean gobble(Piece piece) {
-        if(this.gobbled == null && Piece.toWeight(piece.getClassification()) < Piece.toWeight(this.classification) ) {
+        if(this.gobbled == null && Piece.toWeight(piece.getClassification()) < Piece.toWeight(this.classification) ) { //Use the target piece's weight to determine if it can be gobbled or bot.
             this.gobbled = piece;
             return true;
         }
@@ -34,7 +34,7 @@ public class Piece {
         return this.gobbled.toString();
     }
 
-    public Piece picked() {
+    public Piece picked() { //Once picked, the nested piece is exposed and detached from the bigger piece
         Piece discarded = this.gobbled; 
         this.gobbled = null; 
 
