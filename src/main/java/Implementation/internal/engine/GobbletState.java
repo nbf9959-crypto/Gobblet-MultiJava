@@ -11,7 +11,7 @@ public class GobbletState {
 
     private Map<String,String[]> sides = new LinkedHashMap<>();
 
-    private String turn; 
+    private String turn = null; 
 
     public GobbletState(Gobblet instance) {
         this.turn = instance.getTurn(); formatter(instance);

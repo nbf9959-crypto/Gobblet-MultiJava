@@ -1,15 +1,57 @@
 const execution = () => {
     const BASEURL = "http://localhost:9914"; const SESSION = `player-${Math.floor(Math.random() * 1000)}#K`;
 
-    const STAGES = ["initiation-screen", "registration-screen", "session-interface"];
+    const STAGES = ["initiation-screen", "registration-screen", "waiting-screen", "session-interface"];
     let current = null;
 
-    const ENDPOINTS = ["/ping", "/register", "/join", "pair", "/quit", "/session/piece-place", "session/update"];
+    const ENDPOINTS = ["/ping", "/register", "/join", "/pair", "/quit", "/session/piece-place", "/session/update"];
 
     let identification; 
 
-    const initate = (id) => {
-        identification = id; console.log(id); 
+    const notificationalerter = (notification, overlay=false) => {
+        let component = document.querySelector(".notification-overlay"); 
+        component.querySelector(".notification").textContent = notification; 
+
+        component.classList.add("low-profile");
+
+        component.querySelector(".close-btn").onclick = () => {
+            component.classList.remove("low-profile"); 
+        }
+
+        setTimeout(() => {
+            component.classList.remove("low-profile"); 
+        }, 5000);
+    }
+
+    const communicator = async (payload, methodType, type, endpoint, format, passover) => {
+        if(payload != null && methodType == "POST") {
+            fetch(BASEURL + endpoint, {
+                method: methodType,
+                headers: {
+                    "Content-Type": type ? "application/json" : "text/plain;charset=UTF-8",
+                    "x-session-id": SESSION
+                },
+                body: JSON.stringify(payload)
+            }).then((result) => format ? result.json() : result.text()).then((data) => {
+                passover(data);
+            }).catch((error) => {
+                console.log(error); notificationalerter(`communicator: ${error}`);
+            });;
+
+            return; 
+        }
+
+        fetch(BASEURL + endpoint, {
+            method: methodType,
+            headers: {
+                "Content-Type": type ? "application/json" : "text/plain;charset=UTF-8",
+                "x-session-id": SESSION
+            }
+        }).then((result) => format ? result.json() : result.text()).then((data) => {
+            passover(data);
+        }).catch((error) => {
+            console.log(error); notificationalerter(`communicator: ${error}`); console.log(error);
+        });
     }
 
     const stageVisibilityController = (index) => {
@@ -21,137 +63,239 @@ const execution = () => {
         current = {stage: STAGES[index]}; 
     }
 
-    const boardPopulating = () => { 
-        let board = document.querySelector(".board");
-        const COUNT = 16; 
-
-        for(let i = 0; i < COUNT; i++) {
-            let block = document.createElement("div"); block.id="block";
-            board.appendChild(block);
+    const termination = () => {
+        const handler = (data) => {
+            if(!data?.connection) {
+                identification = null; 
+                
+                notificationalerter("Session & registratio erased!");
+                stageVisibilityController(0);
+            }
         }
+
+        communicator(null, "GET", "application/json", ENDPOINTS[4], true, handler);
     }
 
-    const sidePopulating = () => {
+    const gobbletSessionManagement = () => {
+        let state = {"board":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"sides":{"player1#":["W-B-1","W-B-2","W-B-3"],"player2#":["B-B-1","B-B-2","B-B-3"]},"turn":"player1#"}; /* D
+        let selections = []; 
+
+        const PIECECLASSIFICATION = {t:"tiny", s:"small", m:"medium", b:"big"}; 
+
+        const updating = (data) => {
+            if(data) {
+                state = data; 
+            }
+        }; 
+
+        const piececomponent = (classification, group) => {
+            let template = document.createElement("template"); let structuring  = `<div class="${group}-piece" draggable='true' id="${PIECECLASSIFICATION[classification.split("-")[1].toLowerCase()]}"></div>`; 
+            template.innerHTML = structuring.trim();
+
+            template.content.firstElementChild.onclick = () => {
+                selections[0] = classification; console.log(selections)
+            }
+
+            return  template.content.firstElementChild; 
+        }
+
+        const placing = () => {
+
+        }
+
+        const boardPopulating = () => { 
+            let board = document.querySelector(".board");
+
+            console.log("wfw3");
+            console.log(state.board.length);
+            
+            if(state.board != null) {
+                board.innerHTML = '';
+                console.log("triggered..."); 
+
+                for(let r = 0; r < state?.board.length; r++) {
+                    for(let c = 0; c < state?.board[0].length; c++) {
+                        let block = document.createElement("div"); block.id="block";
+                        block.onclick = () => {
+                            selections[1] =`${r},${c}`; console.log(selections);
+                        }
+
+                        board.appendChild(block);
+                    }
+                }
+            }
+        }
+
+        const sidePopulating = () => {
+            let sides = {white: [], black: []}; 
+
+            for (const [key, value] of Object.entries(state.sides)) {
+                value.forEach((piece) => {
+                    if(piece != null && piece.split("-")[0] == "W") {
+                        sides.white.push(piece);
+                    } else {
+                        if(piece != null) {
+                           sides.black.push(piece);
+                        }
+                    }
+                })
+            }
+
+            for (const [key, value] of Object.entries(sides)) {
+                let side = document.querySelector(`.${key}-side`); 
+                side.innerHTML = '';
+
+                console.log(key); 
+
+                value.forEach((piece) => {
+                    document.querySelector(`.${key}-side`).append(piececomponent(piece, key));
+                }); 
+            }
+        }
+
+        const placement = () => { 
+            let payload = {}
+        }
+
+        // communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
+        boardPopulating();
+        sidePopulating();
+    }
+
+    const waitingQueueManaging = () => {
+        const INTERVAL = 8; 
+        let cuttoff = 0; 
         
-    }
+        let status = document.querySelector("#waiting-queue-status-message"); 
 
-    const placement = () => { 
+        const polling = (data) => { 
+            let message = "You are the only player in the queue; another player may take a while to appears.";
+            console.log(data);
 
-    }
+            if(data?.pair) {
+                stageVisibilityController(3); 
+                gobbletSessionManagement();
 
-    async function endpointTesting(payload, endpoint, POSTOPERATION=false) {
-        let result; 
+                return; 
+            }  
 
-        if(POSTOPERATION) {
-            const response = await fetch(BASEURL + endpoint, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-session-id": SESSION
-                },
-                body: payload
-            });
-
-            const text = await response.text();
-            if (!response.ok) {
-                throw new Error("POST /guess failed: " + response.status + " " + text);
-            }
-
-            return text;
-        }
-
-            fetch(BASEURL + endpoint, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-session-id": SESSION
-                }
-            }).then((ccc) => ccc.json()).then((payload) => {
-                result = payload
-            });
-
-        return result;
-    }
-
-    document.querySelector("#endpoint-collection-testing-selector").addEventListener('change', (e) => {
-        let endpoint = e.target.value; 
-        switch(endpoint) {
-            case "/join": {
-                console.log(endpointTesting(JSON.stringify({registration: "Nathaniel" + SESSION}), endpoint, true));
-            }; break; 
-
-            case "/register": {
-                console.log(endpointTesting(JSON.stringify({registration: "Nathaniel" + SESSION}), endpoint, true));
-            }; break;
-
-            case "/pair": {
-                console.log(endpointTesting(JSON.stringify({registration: "Nathaniel"}), endpoint, false));
-            }; break;
-
-            case "/quit": {
-                console.log(endpointTesting(JSON.stringify({registration: "Nathaniel"}), endpoint, true));
-            }; break;
-
-            case "/update": {
-                console.log(endpointTesting(null, endpoint, false));
-            }; break;
-
-            case "/json-response-test": {
-                console.log(endpointTesting(null, endpoint, false));
-            }
-
-            case "/placement-submission": {
-                let submission = {
-                    id: identification, 
-                    piece: "W-B-3",
-                    coordinate: "0,2",
-                    option: "external"
-                }
-
-                console.log(endpointTesting(JSON.stringify(submission), endpoint, true));
+            if(data?.status == "WAITING" && !status.textContent == message) {
+                console.log(`Retry Attempt: ${cuttoff}#`);
             }
         }
-    })
 
-    let information = JSON.stringify({registration: "Nathaniel" + SESSION}); 
+        const joining = (data) => {
+            if(data?.pair) {
+                status.textContent = "Session paired! - proceed to next stage...";
 
-    // fetch(BASEURL + "/register", {
-    //         method: "POST",
-    //         headers: {
-    //             "Content-Type": "application/json",
-    //             "x-session-id": SESSION
-    //         },
-    //         body: information
-    //     }).then((response) => response.json()).then((payload) => {
-    //         initate(payload?.assignment); 
-    //     }
-    // );
+                stageVisibilityController(3); 
+                gobbletSessionManagement();
+
+                return; 
+            }  
+
+            if(data?.status == "IDLE" || data?.status == "WAITING") {
+                console.log("not in session yet...");
+
+                let poller = setInterval(() => {
+                    communicator(null, "GET", "application/json", ENDPOINTS[3], true, polling);
+                    cuttoff++; 
+
+                    if(cuttoff === 6) {
+                        clearInterval(poller);
+                    }   
+                }, INTERVAL * 1000);
+            }
+        }
+
+        communicator(null, "GET", "application/json", ENDPOINTS[2], true, joining);
+    }
+
+    const registrationManaging = () => {
+        let interface = document.querySelector(".registration-interface"); 
+
+        const sessionTerminationInitiate = () => {
+            let btn = document.querySelector("right-section").children[0];
+
+            if(btn.id = "termination-disabled") {
+                btn.id = "termination"; 
+                
+                btn.onclick = () => {
+                    termination();
+                }
+            }
+        }
+
+        const registrationSubmitting = (data) => {
+            if(data?.registered) {
+                identification = data?.assignment; 
+                
+                sessionTerminationInitiate();
+                stageVisibilityController(2);
+                waitingQueueManaging();
+            }
+        }
+
+        let entry = interface.querySelector("input");
+        let submission = interface.querySelector("button"); 
+
+        let isValid = false; 
+        let inserted; 
+
+        entry.oninput = (e) => {
+            isValid = e.target.value.trim().length > 0; 
+            isValid ? submission.setAttribute("id", "populated") : submission.removeAttribute("id"); 
+
+            inserted = e.target.value.trim();
+        }
+
+        submission.onclick = () => {
+            if(isValid) {
+                let payload = {registration: inserted}; 
+                communicator(payload, "POST", "application/json", ENDPOINTS[1], true, registrationSubmitting);
+            }
+        }
+    }
 
     const serverConnectionConfirmation = () => { 
         let text = document.querySelector("#mini-server-connector-indication"); 
+        let retry = document.querySelector("#connection-attempt-retry");
 
-        fetch(BASEURL + ENDPOINTS[0], {
+        let connection = async () => {
+            text.textContent = "Attempting...";
+
+            fetch(BASEURL + ENDPOINTS[0], {
                 method: "GET",
                 headers: {
                     "x-session-id": SESSION
                 }
-        }).then((result) => result.text()).then((payload) => {
-            if(payload == "OK") {
-                text.textContent = "Connection confirmed"; 
+            }).then((result) => result.text()).then((payload) => {
+                if(payload == "OK") {
+                    text.textContent = "Connection confirmed"; 
 
-                setTimeout(() => {
-                    stageVisibilityController(1); console.log("Proceed to next stage...");
-                }, 1000); 
-            } else {
+                    setTimeout(() => {
+                        stageVisibilityController(1);
+                        registrationManaging();
+                    }, 1000); 
+                } 
+            }).catch(() => {
+                text.textContent = "Connection failed";
+               
+                if(getComputedStyle(retry).display == "none") {
+                    retry.style.display = "block";
+                }
+            });
+        }
 
-            }
-        });
+        retry.onclick = () => {
+            connection();
+        }
+
+        connection();
     }
 
     stageVisibilityController(0);
-
-    // boardPopulating();
-    // serverConnectionConfirmation();
+    serverConnectionConfirmation();
 }
 
 execution(); 

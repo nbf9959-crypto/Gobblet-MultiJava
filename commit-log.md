@@ -17,3 +17,5 @@ Just a guide file to describe and register each commit to avoid confusion and of
 `commit 0.6`: Correction for the commit 0.5; reverted the action of accidentally overwrite the local copy and pushed a old version.
 
 `commit 0.7`: Pushed some additional implementations to assists with documentation writing. 
+
+`commit 0.8`: Project pushed. 

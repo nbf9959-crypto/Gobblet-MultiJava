@@ -5,7 +5,6 @@ import implementation.ConsoleInterface;
 import implementation.internal.engine.representations.CombinationWins;
 import implementation.internal.engine.representations.Group;
 import implementation.internal.engine.representations.Piece;
-import implementation.internal.engine.representations.PieceClassification;
 import implementation.internal.engine.representations.Player;
 
 import java.util.Map;
@@ -13,7 +12,6 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 
@@ -21,11 +19,8 @@ public class Gobblet {
     private Piece[][] board;
     private boolean completeness; 
 
-    // private Map<String, Player> users; 
     private Player[] players; 
     private int current; 
-    
-    private Map<String, String> movements; 
 
     private String outcome = null; 
     
@@ -190,7 +185,11 @@ public class Gobblet {
     /* Gobblet Class's standalone, console-interactive interface */
 
     public void standalone() throws Exception {
-        String TEMPLATE = """
+        String INTRO = """
+        \nGobblet's standalone interface - refer to the instruction below...
+        """;
+
+        String MENU = """
         \nChoose an operation... 
 
         1. Internal (pick and move an occupied piece on the board)
@@ -199,11 +198,13 @@ public class Gobblet {
 
         System.out.print("\033[H\033[2J");
 
+        System.out.print(INTRO);
+
         while(!this.getCompleteness()) {    
             ConsoleInterface.boardGridRenderer(this.getBoard());
             System.out.println(String.format("\n%s\n%s", this.getPlayers()[0], this.getPlayers()[1]));
 
-            System.out.print(TEMPLATE);          
+            System.out.print(MENU);          
             switch (ConsoleInterface.inputAccepter("Operation selection [1-2]")) {
                 case "1": {
                     if(this.isBoardOperationAllowed()) {
@@ -268,23 +269,10 @@ public class Gobblet {
         }
     }
 
-    private static String escapeJson(String input) {
-    return input.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
-    }
-
     /* Quick execution/check for the Gobblet Class */
 
     public static void main(String[] args) throws Exception { 
         Gobblet instance = new Gobblet("JWE-43", "BWE-73");
-        // instance.standalone();
-
-        String jsonArray = Arrays.stream(instance.getPlayers()[0].getSide())
-            .map(obj -> obj == null ? "null" : "\"" + escapeJson(obj.toString()) + "\"")
-            .collect(Collectors.joining(", ", "[", "]"));
-
-        System.out.println(Arrays.asList(jsonArray)); 
+        instance.standalone();
     }
 }

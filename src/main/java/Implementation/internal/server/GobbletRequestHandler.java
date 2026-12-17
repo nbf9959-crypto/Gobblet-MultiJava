@@ -51,12 +51,12 @@ public class GobbletRequestHandler implements RequestHandler {
 
         // Check both the request method and the path.
         boolean register = method == HttpRequest.Method.POST && uri.equals("/register");
-        boolean join = method == HttpRequest.Method.POST && uri.equals("/join");
+        boolean join = method == HttpRequest.Method.GET && uri.equals("/join");
         boolean check = method == HttpRequest.Method.GET && uri.equals("/pair");
         boolean quit = method == HttpRequest.Method.POST && uri.equals("/quit");
 
-        boolean movement = method == HttpRequest.Method.POST && uri.equals("session/piece-place");
-        boolean update = method == HttpRequest.Method.GET && uri.equals("session/update");
+        boolean movement = method == HttpRequest.Method.POST && uri.equals("/session/piece-place");
+        boolean update = method == HttpRequest.Method.GET && uri.equals("/session/update");
         // HttpWebServer sends a 404 if we return null.
         if (!register && !join && !check && !quit && !movement && !update) {
             return null;
@@ -131,7 +131,7 @@ public class GobbletRequestHandler implements RequestHandler {
             JsonObject data = gson.fromJson(request.getBody(), JsonObject.class);
 
             if (data == null) {
-                return registrationError("Please enter a name.");
+                return "{\"attempt\":false,\"reason\":\"No information was given.\"}";
             }
 
             String id = data.get("id").getAsString();
@@ -143,6 +143,7 @@ public class GobbletRequestHandler implements RequestHandler {
             int[] coordinate = new int[] {Integer.parseInt(raw.split(",")[0]), Integer.parseInt(raw.split(",")[1])};
 
             return gameManager.getSession(playerId).interaction(id, piece, coordinate, option); 
+
         } catch (JsonParseException error) {
             return registrationError("Invalid JSON.");
 

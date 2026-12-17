@@ -1,7 +1,12 @@
 package implementation;
 
-import java.util.Scanner; 
-import java.awt.Desktop; 
+import java.util.Scanner;
+
+import implementation.internal.engine.Gobblet;
+import implementation.internal.server.GobbletServer;
+
+import java.awt.Desktop;
+import java.awt.SystemTray;
 import java.io.File;
 
 public class ConsoleInterface {
@@ -18,8 +23,6 @@ public class ConsoleInterface {
         String[] options = {
             "Start the game (server & client execution)", 
             "Execute the Gobblet Module (no server & client execution)",
-            "View the log",
-            "Clear the log",
             "Exit"
         }; 
 
@@ -31,30 +34,39 @@ public class ConsoleInterface {
 
             System.out.print(String.format("\n\n >>>Select an option [1 - %s]: ", options.length)); 
             switch(input.nextLine()) {
-                case "1":
+                case "1": {
+
+                    GobbletServer server = new GobbletServer(); 
+
+                    System.out.println("\n-- Attempting to start the server and clients --. \n-- Note: Two clients would be opened with intentional delays between two to prevent instant, unwanted effects. --\n");
+
                     if(!Desktop.isDesktopSupported() && !system.isSupported(Desktop.Action.OPEN)) {
                         return; 
                     }
 
-                    system.open(HTMLCLIENT); 
-                    system.open(HTMLCLIENT); 
-                break; 
+                    try {
+                        system.open(HTMLCLIENT); 
+                        System.out.println("Starting the first client..."); 
 
-                case "2":
+                        Thread.sleep(2000);
 
-                break; 
+                        system.open(HTMLCLIENT); 
+                        System.out.println("Starting the second client...");
 
-                case "3":
-                    
-                break; 
+                        System.out.println("Starting the server...");
+                        server.execution();
+                    } catch (Exception e) {}
 
-                case "4":
-                   
-                break;
+                } break; 
 
-                case "5":
+                case "2": {
+                    Gobblet instance = new Gobblet("Gosling-1#", "Naughton-4#");
+                    instance.standalone(); 
+                } break; 
+
+                case "3": {
                     execution = false; 
-                break;
+                } break;
             }
         }
 
