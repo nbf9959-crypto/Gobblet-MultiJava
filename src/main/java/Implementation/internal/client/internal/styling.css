@@ -199,6 +199,16 @@ body {
                     color: white;
                     background: #222222;
                 }
+
+                button {
+                    font-family:'Pally-Regular', sans-serif;
+                    background: rgb(28, 28, 28);
+                    color: white;
+                    border: 2px solid rgb(10, 10, 10);
+                    padding: 3px 6px;
+                    cursor: pointer;
+                    margin-left: 10px;
+                }
             }
         }
 
@@ -334,8 +344,20 @@ body {
         }
 
        .underneath-information-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-align: center;
             margin-top: 14px;
+            
+            #manual-game-state-updater {
+                font-family:'Pally-Regular', sans-serif;
+                background: rgb(28, 28, 28);
+                color: white;
+                border: 2px solid rgb(10, 10, 10);
+                padding: 3px 6px;
+                cursor: pointer;
+            }
        }
 
        /* Style for notification popup and its subvariants*/

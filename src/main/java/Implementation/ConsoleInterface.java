@@ -16,7 +16,7 @@ public class ConsoleInterface {
     public static void main(String[] args) throws Exception{
         Desktop system = Desktop.getDesktop(); 
 
-        System.out.println("\n##> This is the console interface for the management of the Gobblet-MultiJava Program/Game. <##\n\n>Select any options to proceed.");
+        System.out.println("\n##> This is the console interface for the management of the Gobblet-MultiJava Program/Game. <##\n\n> Select any options to proceed.");
 
         boolean execution = true; 
 
@@ -38,7 +38,7 @@ public class ConsoleInterface {
 
                     GobbletServer server = new GobbletServer(); 
 
-                    System.out.println("\n-- Attempting to start the server and clients --. \n-- Note: Two clients would be opened with intentional delays between two to prevent instant, unwanted effects. --\n");
+                    System.out.println("\n-- Attempting to start the server and clients -- \n\n-- Note: Two clients would be opened with intentional delays between two to prevent instant, unwanted effects --\n");
 
                     if(!Desktop.isDesktopSupported() && !system.isSupported(Desktop.Action.OPEN)) {
                         return; 

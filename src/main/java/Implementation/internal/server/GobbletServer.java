@@ -4,7 +4,7 @@ import implementation.internal.server.internal.HttpWebServer;
 
 public class GobbletServer {
 
-    private int PORT = 9914; 
+    private final int PORT = 9914; 
 
     public void execution() {
         HttpWebServer instance = new HttpWebServer(this.PORT, GobbletRequestHandler::new); 

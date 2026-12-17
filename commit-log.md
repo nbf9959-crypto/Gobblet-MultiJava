@@ -21,3 +21,5 @@ Just a guide file to describe and register each commit to avoid confusion and of
 `commit 0.8`: Project pushed. 
 
 `commit 0.9`: Project's implementations polished and fixed
+
+`commit 1`: Client interface functionality improvements

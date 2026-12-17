@@ -61,7 +61,7 @@ The server assigns a unique player ID upon successful registration.
 
 #### Matchmaking
 
-The client sends a POST request to `/join`. If no opponent is available, the server responds with:
+The client sends a GET request to `/join`. If no opponent is available, the server responds with:
 
 ```json
 {“pair”:false,”status”:”WAITING”}
@@ -142,4 +142,10 @@ To keep each commit simple and easy to digest/track individually, it is recommen
 
 However, if the process of naming a commit and writing down the description in another file is too much hassle of doing so, an alternative can be used: just name the commit with something useful...such as `README.md grammar fix`. 
 
- 
+#### Sever Port Configuration
+
+Initially, the instruction asked for the server to listen on port `8081`. However, the port, running on the network, was often scanned during certain hours, leading to the server's request logs being cluttered with unrelated requests.
+
+To avoid this, the port has been changed to `9914`, with the server running on this port and clients configured to make requests to the port.
+
+To change the port, locate the GobbletServer.java and edit the constant attribute of `PORT` to any appropriate, unoccupied four-digit or five-digit number such as `1995` or `20268`.

@@ -22,6 +22,16 @@ const execution = () => {
         setTimeout(() => {
             component.classList.remove("low-profile"); 
         }, 5000);
+    };
+
+    const connectionindicator = (success=false) => {
+        const VISUALINDICATORS = [
+            `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check preview-icon"><path d="M20 6 9 17l-5-5"/></svg>`,
+            `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+        ];
+            
+        let indicator = document.querySelector(".connection-visual-indication"); 
+        indicator.innerHTML = (success) ? VISUALINDICATORS[0] : VISUALINDICATORS[1]
     }
 
     const communicator = async (payload, methodType, type, endpoint, format, passover) => {
@@ -34,8 +44,9 @@ const execution = () => {
                 },
                 body: JSON.stringify(payload)
             }).then((result) => format ? result.json() : result.text()).then((data) => {
-                passover(data);
+                passover(data); connectionindicator(true);
             }).catch((error) => {
+                connectionindicator(false); 
                 console.log(error); notificationalerter(`${error}`);
             });;
 
@@ -49,8 +60,9 @@ const execution = () => {
                 "x-session-id": SESSION
             }
         }).then((result) => format ? result.json() : result.text()).then((data) => {
-            passover(data);
+            passover(data); connectionindicator(true);
         }).catch((error) => {
+            connectionindicator(false);
             console.log(error); notificationalerter(`${error}`); console.log(error);
         });
     }
@@ -70,7 +82,9 @@ const execution = () => {
                 identification = null; 
                 
                 notificationalerter("Session & registration erased!");
-                stageVisibilityController(0);
+                document.title = `Client [no session] | Gobblet-MultiJava`;
+                
+                stageVisibilityController(0); serverConnectionConfirmation(); 
             }
         }
 
@@ -179,28 +193,29 @@ const execution = () => {
                 boardPopulating(data?.board);
                 sidePopulating(data?.sides);
 
-                currentPlayerDisplayer.textContent = `Current Turn: ${data?.turn} ${data?.turn == identification ? "[you]" : ''}`;
+                currentPlayerDisplayer.children[0].textContent = `Current Turn: ${data?.turn} ${data?.turn == identification ? "[you]" : ''}`;
+                notificationalerter("State updated!"); 
             }
         }; 
 
-       
+        const manualUpdater = () => {
+            document.querySelector("#manual-game-state-updater").onclick = () => {
+                communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
+            }
+        }
+
+        manualUpdater();
         communicator(null, "GET", "application/json", ENDPOINTS[6], true, updating);
-        boardPopulating();
-        sidePopulating();
     }
 
     const waitingQueueManaging = () => {
-        const INTERVAL = 8; 
-        let cuttoff = 0; 
+        let attempted = 1; 
         
         document.querySelector("#identification-displaying").textContent = `Assignment: ${identification}`;
 
         let status = document.querySelector("#waiting-queue-status-message"); 
 
         const polling = (data) => { 
-            let message = "You are the only player in the queue; another player may take a while to appears.";
-            console.log(data);
-
             if(data?.pair) {
                 stageVisibilityController(3); 
                 gobbletSessionManagement();
@@ -208,9 +223,11 @@ const execution = () => {
                 return; 
             }  
 
-            if(data?.status == "WAITING" && !status.textContent == message) {
-                console.log(`Retry Attempt: ${cuttoff}#`);
+            if(data?.status == "WAITING") {
+                notificationalerter(`Retry Attempt: ${attempted}#`);
             }
+
+            attempted++; 
         }
 
         const joining = (data) => {
@@ -224,16 +241,11 @@ const execution = () => {
             }  
 
             if(data?.status == "IDLE" || data?.status == "WAITING") {
-                console.log("not in session yet...");
+                notificationalerter("not in session yet...");
 
-                let poller = setInterval(() => {
+                document.querySelector("#manual-polling").onclick = () => {
                     communicator(null, "GET", "application/json", ENDPOINTS[3], true, polling);
-                    cuttoff++; 
-
-                    if(cuttoff === 6) {
-                        clearInterval(poller);
-                    }   
-                }, INTERVAL * 1000);
+                }; 
             }
         }
 
@@ -258,6 +270,7 @@ const execution = () => {
         const registrationSubmitting = (data) => {
             if(data?.registered) {
                 identification = data?.assignment; 
+                document.title = `Client [${identification}] | Gobblet-MultiJava`;
                 
                 sessionTerminationInitiate();
                 stageVisibilityController(2);
@@ -300,6 +313,7 @@ const execution = () => {
                 }
             }).then((result) => result.text()).then((payload) => {
                 if(payload == "OK") {
+                    connectionindicator(true); 
                     text.textContent = "Connection confirmed"; 
 
                     setTimeout(() => {
@@ -309,6 +323,7 @@ const execution = () => {
                 } 
             }).catch(() => {
                 text.textContent = "Connection failed";
+                connectionindicator(false);
                
                 if(getComputedStyle(retry).display == "none") {
                     retry.style.display = "block";
